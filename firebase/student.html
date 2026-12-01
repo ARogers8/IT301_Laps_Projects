@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Page</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
+        button { padding: 8px 14px; cursor: pointer; }
+        #signout { float: right; }
+        #output { margin-top: 12px; padding: 8px; border: 1px solid #ccc; min-height: 24px; }
+    </style>
+</head>
+<body>
+
+    <button type="button" id="signout">Sign Out</button>
+    <h1>Student Page</h1>
+
+    <h2 id="studentName"></h2>
+    <p>Grade: <span id="studentGrade"></span></p>
+
+    <h3>Test Your Input</h3>
+
+    <textarea id="studentInput" rows="3" cols="50"
+        placeholder="Enter something here"></textarea>
+    <br>
+    <button type="button" id="showInput">Display Input</button>
+
+    <div id="output"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+                apiKey: "AIzaSyCWEBpeUvvuj-Pv5KOWULVym1AGruRZXDE",
+                authDomain: "myproject-36323.firebaseapp.com",
+                projectId: "myproject-36323",
+                storageBucket: "myproject-36323.firebasestorage.app",
+                messagingSenderId: "184687495552",
+                appId: "1:184687495552:web:545da7952613e9c09d5965",
+                measurementId: "G-FYKJ6T5LMV"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        auth.onAuthStateChanged(async function (user) {
+
+            if (user === null) {
+                window.location.href = "signin.html";
+                return;
+            }
+
+            try {
+                const snapshot = await db.collection("students")
+                                         .doc(user.uid)
+                                         .get();
+
+                if (snapshot.exists) {
+                    document.getElementById("studentName")
+                        .textContent = snapshot.data().name;
+
+                    document.getElementById("studentGrade")
+                        .textContent = snapshot.data().grade;
+                } else {
+                    console.log("Student record not found.");
+                }
+
+            } catch (error) {
+                console.error(error);
+            }
+        });
+
+        document.getElementById("showInput").addEventListener("click", function () {
+
+            const input = document.getElementById("studentInput").value;
+
+            document.getElementById("output").textContent = input;
+
+        });
+
+        document.getElementById("signout").addEventListener("click", async function () {
+            await auth.signOut();
+            window.location.href = "signin.html";
+        });
+    </script>
+
+</body>
+</html>

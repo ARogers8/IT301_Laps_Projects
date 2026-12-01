@@ -1,0 +1,35 @@
+
+body {
+  font-family: sans-serif;
+}
+ 
+.date {
+  font-style: italic;
+  color: gray;
+  font-weight: bold;
+}
+ 
+.underline {
+  text-decoration: underline;
+}
+ 
+.highlight {
+  color: red;
+  text-decoration: underline;
+}
+ 
+.code-block {
+  background-color: lightgray;
+  color: purple;
+  padding: 10px;
+}
+ 
+.strike {
+  text-decoration: line-through;
+}
+ 
+footer p {
+  font-size: 12px;
+  font-style: italic;
+  color: gray;
+}
