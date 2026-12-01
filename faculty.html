@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty - Student Database</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 16px; }
+        label { display: block; margin-top: 10px; }
+        input { padding: 6px; width: 260px; }
+        button { margin-top: 14px; margin-right: 8px; padding: 8px 14px; cursor: pointer; }
+        table { border-collapse: collapse; margin-top: 20px; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+        th { background: #f0f0f0; }
+        #signout { float: right; }
+    </style>
+</head>
+<body>
+
+    <button type="button" id="signout">Sign Out</button>
+    <h1>Student Database</h1>
+    <p>Signed in as: <span id="facultyName"></span></p>
+
+    <label for="name">Student Name</label>
+    <input type="text" id="name">
+
+    <label for="grade">Student Grade</label>
+    <input type="text" id="grade">
+
+    <label for="uid">Student UID (optional — use the student's Authentication UID so they can see their grade)</label>
+    <input type="text" id="uid">
+
+    <br>
+    <button type="button" id="push">Push Data</button>
+    <button type="button" id="get">Get Data</button>
+
+    <table id="results">
+        <thead>
+            <tr><th>Name</th><th>Grade</th><th>Pass</th></tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+    </table>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+                apiKey: "AIzaSyCWEBpeUvvuj-Pv5KOWULVym1AGruRZXDE",
+                authDomain: "myproject-36323.firebaseapp.com",
+                projectId: "myproject-36323",
+                storageBucket: "myproject-36323.firebasestorage.app",
+                messagingSenderId: "184687495552",
+                appId: "1:184687495552:web:545da7952613e9c09d5965",
+                measurementId: "G-FYKJ6T5LMV"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const name = document.getElementById("name");
+        const grade = document.getElementById("grade");
+        const uid = document.getElementById("uid");
+        const push = document.getElementById("push");
+        const get = document.getElementById("get");
+        const signout = document.getElementById("signout");
+        const resultsBody = document.getElementById("resultsBody");
+
+        auth.onAuthStateChanged(async function (user) {
+            if (user === null) {
+                window.location.href = "signin.html";
+                return;
+            }
+
+            try {
+                const snapshot = await db.collection("users").doc(user.uid).get();
+
+                if (!snapshot.exists || snapshot.data().role !== "faculty") {
+                    window.location.href = "student.html";
+                    return;
+                }
+
+                document.getElementById("facultyName").textContent = snapshot.data().name;
+            } catch (error) {
+                console.error("Firebase error:", error);
+            }
+        });
+
+        push.addEventListener("click", async function (event) {
+            try {
+                const student = {
+                    name: name.value,
+                    grade: grade.value,
+                    pass: Number(grade.value) > 50 ? "pass" : "fail"
+                };
+
+                if (uid.value.trim() !== "") {
+
+                    await db.collection("students").doc(uid.value.trim()).set(student);
+                } else {
+
+                    await db.collection("students").add(student);
+                }
+
+                alert("Your data saved successfully");
+                name.value = "";
+                grade.value = "";
+                uid.value = "";
+            } catch (error) {
+                console.error("Firebase error:", error);
+                alert("Could not save your data.");
+            }
+        });
+
+
+        get.addEventListener("click", async function (event) {
+            try {
+                const snapshot = await db.collection("students").get();
+                resultsBody.textContent = "";
+
+                snapshot.forEach(doc => {
+                    console.log(`Name: ${doc.data().name}
+Grade: ${doc.data().grade}
+Pass: ${doc.data().pass}`);
+
+                    const row = document.createElement("tr");
+                    [doc.data().name, doc.data().grade, doc.data().pass].forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+                    resultsBody.appendChild(row);
+                });
+            } catch (error) {
+                console.error("Firebase error:", error);
+                alert("Could not retrieve your data.");
+            }
+        });
+
+        signout.addEventListener("click", async function () {
+            await auth.signOut();
+            window.location.href = "signin.html";
+        });
+    </script>
+
+</body>
+</html>
